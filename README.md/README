@@ -1,0 +1,130 @@
+--Project Overview
+
+This project implements a research-grade intraday trading pipeline on NIFTY 5-minute data, combining:
+
+Trend-following signals (EMA)
+
+Market regime detection (Hidden Markov Models)
+
+Robust feature engineering
+
+Machine-learning-based trade selection
+
+The goal is to reduce false signals, adapt to market regimes, and predict trade profitability rather than raw price direction.
+
+The project strictly follows a data → features → regimes → strategy → ML workflow and aligns with institutional quant research practices.
+
+--Installation
+Requirements
+
+Python ≥ 3.9
+
+Dependencies
+pip install pandas numpy scikit-learn xgboost hmmlearn kiteconnect
+
+
+(Optional for extensions)
+
+pip install py_vollib
+
+--How to Run
+-- Data Collection
+
+Fetch NIFTY Spot & Futures (5-minute)
+
+Futures include Open Interest
+
+Outputs:
+
+nifty_spot_5min.csv
+
+nifty_futures_5min.csv
+
+2. Feature Engineering
+
+Implemented as per PDF Part 2:
+
+EMA Indicators
+
+EMA (5, 15)
+
+EMA slope, distance, z-score
+
+Trend persistence
+
+Derived Features
+
+Returns (spot & futures)
+
+Futures basis
+
+Volatility regimes
+
+Momentum & trend efficiency
+
+Outputs:
+
+nifty_ema_5min.csv
+
+nifty_derived_features_5min.csv
+
+3. Regime Detection
+
+3-state Hidden Markov Model
+
+Inputs: returns, volatility, EMA strength, futures basis
+
+Regimes:
+
+1 → Uptrend
+
+0 → Sideways
+
+-1 → Downtrend
+
+Output:
+
+nifty_regime_5min.csv
+
+4. Strategy Logic
+
+Trades are taken only when trend signal aligns with regime:
+
+EMA Signal	Regime	Action
+Buy	Uptrend	Long
+Sell	Downtrend	Short
+Otherwise	Any	Flat
+
+This significantly reduces whipsaws.
+
+5. Machine Learning
+
+Target: Trade profitability
+
+Model: XGBoost Classifier
+
+Features: EMA strength, volatility, momentum, regime, position
+
+Output:
+
+nifty_ml_dataset_5min.csv
+
+--Project Structure
+nifty-quant-project/
+├── data/                # Raw market data
+├── features/            # Engineered features
+├── regimes/             # HMM regime labels
+├── final/               # ML-ready datasets
+├── models/              # Trained models
+├── main_pipeline.py
+└── README.md
+
+Key Results Summary
+
+EMA signals improve materially when filtered by regimes
+
+HMM effectively separates trending vs noisy markets
+
+ML model learns contextual trade quality, not direction
+
+Pipeline is modular, extendable, and production-ready
